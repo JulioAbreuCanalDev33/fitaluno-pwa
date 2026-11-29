@@ -211,7 +211,7 @@ export default function Instrutor({
       <header className="page-header">
         <span className="eyebrow">Área do gestor</span>
         <h1>Painel do instrutor</h1>
-        <p>Crie treinos, exercícios e atribua aos alunos. As alterações aparecem no app deles na hora.</p>
+        <p>Crie treinos, exercícios e atribua aos alunos. As alterações ficam disponíveis no app deles após a próxima atualização.</p>
       </header>
 
       {msg && <div className={`form-msg ${msg.tipo}`}>{msg.texto}</div>}
