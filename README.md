@@ -1,99 +1,179 @@
-# FitAluno — PWA do aluno (estilo Next Fit)
+<div align="center">
 
-App do aluno instalável no iPhone, com **treinos/exercícios** e **financeiro/planos**, usando **Supabase Cloud (free)** como backend.
+# FitAluno
 
-> Projeto original inspirado nas funcionalidades do Next Fit. Não afiliado à Next Fit.
+### Seu treino e sua rotina financeira em um só lugar.
 
-## O que já funciona na v1
+Uma Progressive Web App (PWA) mobile-first para alunos acompanharem treinos, planos e pagamentos — com experiência instalável no iPhone e backend no Supabase.
 
-- Login/cadastro por e-mail e senha (Supabase Auth)
-- Perfil do aluno criado automaticamente no cadastro
-- Início com resumo do plano, treinos e próxima cobrança
-- Lista de treinos atribuídos ao aluno + detalhe com séries, repetições, carga e vídeo
-- Botão **Marcar como concluído** (salvo no banco)
-- Financeiro: assinatura ativa, plano, valor, próxima cobrança e histórico de pagamentos
-- PWA: instalação na tela inicial do iPhone, ícone próprio e funcionamento offline da interface
+[**Abrir aplicação**](https://fitaluno-pwa.vercel.app) · [**Reportar problema**](https://github.com/JulioAbreuCanalDev33/fitaluno-pwa/issues)
 
-## 1. Configurar o Supabase
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
 
-1. Crie o projeto em https://supabase.com/dashboard/new (plano free).
-2. No **SQL Editor**, cole e execute o conteúdo de [`supabase/schema.sql`](supabase/schema.sql).
-3. Em **Project Settings → API**, copie a **Project URL** e a **publishable key**.
+</div>
 
-## 2. Rodar localmente
+---
+
+## Sobre o projeto
+
+O **FitAluno** reúne em uma interface simples e adaptada para celular as informações essenciais da rotina de treino. O aluno pode consultar os exercícios atribuídos, acompanhar seu plano e conferir o histórico financeiro. A autenticação e os dados da aplicação são gerenciados pelo Supabase.
+
+> Projeto independente, inspirado em funcionalidades comuns de plataformas fitness. **Não é afiliado, patrocinado ou endossado pela Next Fit.**
+
+## Funcionalidades
+
+- **Conta do aluno:** cadastro e login com e-mail e senha pelo Supabase Auth.
+- **Perfil:** criação automática do perfil no cadastro.
+- **Visão geral:** resumo do plano, dos treinos e da próxima cobrança.
+- **Treinos:** lista de treinos atribuídos e detalhes de séries, repetições, carga e vídeo.
+- **Conclusão de exercícios:** registro da conclusão salvo no banco de dados.
+- **Financeiro:** consulta de assinatura, plano, valor, próxima cobrança e histórico de pagamentos.
+- **PWA:** instalação na tela inicial do iPhone, ícone próprio e interface disponível offline.
+- **Modo demonstração:** permite explorar a interface com dados de exemplo, sem configurar o Supabase.
+
+## Tecnologias e linguagens
+
+### Linguagens presentes no repositório
+
+- **TypeScript** — aplicação React, componentes, páginas e tipagem dos dados.
+- **CSS** — estilos da interface, com foco em telas móveis.
+- **PL/pgSQL** — estrutura e lógica do banco Supabase, incluindo funções e gatilhos SQL.
+- **JavaScript** — scripts e arquivos da aplicação/ecossistema web.
+- **HTML** — documento de entrada da aplicação.
+
+### Ferramentas e serviços
+
+- **React 18** para construção da interface.
+- **Vite 6** para desenvolvimento local e geração do build.
+- **Supabase** para autenticação e persistência de dados.
+- **Vercel** para publicação da aplicação.
+- **PWA** com manifest, service worker e ícones em `public/`.
+
+## Começar
+
+### Pré-requisitos
+
+- Node.js e npm instalados.
+- Uma conta Supabase para usar autenticação e dados reais. Para experimentar sem backend, use o modo demonstração.
+
+### 1. Configurar o Supabase
+
+1. [Crie um projeto Supabase](https://supabase.com/dashboard/new).
+2. No **SQL Editor** do projeto, execute o conteúdo de [`supabase/schema.sql`](supabase/schema.sql).
+3. Em **Project Settings → API**, obtenha a URL do projeto e a chave publicável (*publishable key*).
+
+### 2. Instalar e iniciar
 
 ```bash
+# Clone o repositório e entre na pasta
+ git clone https://github.com/JulioAbreuCanalDev33/fitaluno-pwa.git
+ cd fitaluno-pwa
+
+# Crie as variáveis locais a partir do exemplo
 cp .env.example .env.local
-# edite .env.local com a URL e a chave do seu projeto
+```
+
+Edite `.env.local` e configure os valores do seu projeto:
+
+```dotenv
+VITE_SUPABASE_URL=https://seu-projeto.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sua-chave-publicavel
+```
+
+Depois, instale as dependências e inicie o servidor:
+
+```bash
 npm install
 npm run dev
 ```
 
-Abra `http://localhost:5173`.
+Acesse [http://localhost:5173](http://localhost:5173).
 
-### Testar sem Supabase
+### Modo demonstração
 
-Em `.env.local`, use `VITE_DEMO=true`. A interface abre com dados de exemplo e não exige login nem banco.
+Para testar sem Supabase, adicione esta variável ao `.env.local`:
 
-## 3. Publicar na Vercel via GitHub (necessário para instalar no iPhone)
+```dotenv
+VITE_DEMO=true
+```
 
-Repositório: `https://github.com/JulioAbreuCanalDev33/fitaluno-pwa`
+O modo demonstração carrega dados de exemplo e não exige login nem conexão com o banco.
 
-**App publicado:** https://fitaluno.vercel.app
+## Scripts disponíveis
 
-1. Acesse **https://vercel.com/new** e entre com GitHub.
-2. Clique em **Import** ao lado de `JulioAbreuCanalDev33/fitaluno-pwa`.
-3. A Vercel detecta o **Vite** automaticamente. Confira:
-   - **Build Command:** `npm run build`
-   - **Output Directory:** `dist`
-4. Em **Environment Variables**, adicione:
-   - `VITE_SUPABASE_URL` = URL do projeto Supabase (`https://xxx.supabase.co`)
-   - `VITE_SUPABASE_PUBLISHABLE_KEY` = chave publishable do projeto
-5. Clique em **Deploy**. O HTTPS é automático.
+| Comando | Descrição |
+| --- | --- |
+| `npm run dev` | Inicia o servidor de desenvolvimento. |
+| `npm run build` | Verifica os tipos TypeScript e gera a versão de produção em `dist/`. |
+| `npm run preview` | Executa uma prévia local do build de produção. |
 
-> Não coloque a `service_role key` na Vercel — apenas a chave publishable, que é própria para o navegador.
+## Publicação
 
-Se preferir outro provedor, Netlify e Cloudflare Pages usam o mesmo comando (`npm run build`) e diretório `dist`.
+A aplicação pode ser publicada na Vercel ou em outro provedor de sites estáticos compatível com Vite.
+
+1. Importe este repositório na [Vercel](https://vercel.com/new).
+2. Configure as variáveis de ambiente `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`.
+3. Use `npm run build` como comando de build e `dist` como diretório de saída.
+4. Publique e acesse a aplicação pelo endereço HTTPS gerado.
+
+> **Segurança:** não exponha a chave `service_role` no frontend ou em variáveis `VITE_*`. Use somente a chave publicável no cliente. As políticas de acesso ao banco devem ser configuradas no Supabase.
 
 ### Instalar no iPhone
 
-1. Abra o link publicado no **Safari**.
-2. Toque em **Compartilhar** → **Adicionar à Tela de Início**.
-3. Abra o ícone: o app entra em modo standalone (sem barra do Safari).
+1. Abra a aplicação publicada no **Safari**.
+2. Toque em **Compartilhar → Adicionar à Tela de Início**.
+3. Abra o ícone adicionado para usar o app em modo standalone.
 
-> No Chrome/iOS a instalação de PWA é limitada; use o Safari.
+A instalação de PWAs no iOS é limitada em outros navegadores; para esta experiência, use o Safari.
 
-## 4. Estrutura
+## Estrutura do projeto
 
+```text
+.
+├── public/                 # Manifesto, service worker e ícones da PWA
+├── src/
+│   ├── components/         # Componentes compartilhados
+│   │   ├── BottomNav.tsx   # Navegação inferior
+│   │   └── Login.tsx       # Login, cadastro e magic link
+│   ├── pages/              # Telas principais
+│   │   ├── Home.tsx        # Resumo do aluno
+│   │   ├── Treinos.tsx     # Lista e detalhes dos treinos
+│   │   ├── Financeiro.tsx  # Plano, assinatura e pagamentos
+│   │   └── Perfil.tsx      # Conta e encerramento de sessão
+│   ├── App.tsx             # Aplicação, autenticação e carregamento de dados
+│   ├── demo.ts             # Dados do modo demonstração
+│   ├── styles.css          # Estilos mobile-first
+│   ├── supabase.ts         # Cliente Supabase
+│   └── types.ts            # Tipos TypeScript
+└── supabase/
+    └── schema.sql          # Tabelas, RLS, dados iniciais e gatilho
 ```
-src/
-  App.tsx              shell, autenticação e carregamento dos dados
-  supabase.ts          cliente Supabase
-  demo.ts              dados de exemplo (VITE_DEMO=true)
-  types.ts             tipos TypeScript
-  components/
-    Login.tsx          entrar / criar conta / magic link
-    BottomNav.tsx      navegação inferior
-  pages/
-    Home.tsx           resumo
-    Treinos.tsx        lista e detalhe dos treinos
-    Financeiro.tsx     assinatura e pagamentos
-    Perfil.tsx         conta e sair
-  styles.css           visual mobile-first
-supabase/schema.sql    tabelas, RLS, dados iniciais e trigger
-public/                manifest, service worker e ícones
-```
 
-## 5. Limites desta versão
+## Escopo atual
 
-- **Pagamentos**: o histórico e o plano são exibidos, mas **não há cobrança real**. PIX/boleto exigem integração com um gateway (ex.: Stripe, Mercado Pago, PSP brasileiro) e um webhook/Edge Function.
-- Treinos e planos são cadastrados via SQL/dashboard do Supabase; ainda não existe painel do instrutor/gestor.
-- Sem push notifications por enquanto.
+- O app exibe plano e histórico, mas **não processa cobranças reais**. Pagamentos exigem integração com um gateway e um fluxo seguro de confirmação, como webhook ou Edge Function.
+- Treinos e planos são cadastrados pelo SQL Editor ou painel do Supabase; ainda não há painel para instrutores ou gestores.
+- Notificações push ainda não estão disponíveis.
 
-## Próximos passos possíveis
+## Ideias para evolução
 
-- Painel do instrutor para criar treinos e atribuir alunos
-- Evolução de carga e avaliações físicas
-- Agendamento de aulas
-- Checkout com PIX e webhook de confirmação
-- Notificações push
+- Painel do instrutor para criação e atribuição de treinos.
+- Acompanhamento da evolução de cargas e avaliações físicas.
+- Agendamento de aulas.
+- Checkout com PIX e confirmação de pagamento.
+- Notificações push.
+
+## Contribuições
+
+Sugestões e melhorias são bem-vindas! Abra uma [issue](https://github.com/JulioAbreuCanalDev33/fitaluno-pwa/issues) para relatar um problema ou propor uma funcionalidade.
+
+---
+
+<div align="center">
+
+Feito para tornar a rotina fitness mais simples. 💪
+
+</div>
