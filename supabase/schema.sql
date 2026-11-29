@@ -80,6 +80,11 @@ create table if not exists public.pagamentos (
   data date not null default current_date
 );
 
+-- Papel do usuário: aluno (padrão) ou instrutor (gestor dos treinos).
+alter table public.alunos add column if not exists funcao text not null default 'aluno';
+alter table public.alunos drop constraint if exists alunos_funcao_check;
+alter table public.alunos add constraint alunos_funcao_check check (funcao in ('aluno', 'instrutor'));
+
 create index if not exists idx_aluno_treinos_aluno on public.aluno_treinos(aluno_id);
 create index if not exists idx_exercicios_treino on public.treino_exercicios(treino_id);
 create index if not exists idx_pagamentos_aluno on public.pagamentos(aluno_id);
@@ -98,9 +103,23 @@ alter table public.treino_conclusoes enable row level security;
 alter table public.assinaturas enable row level security;
 alter table public.pagamentos enable row level security;
 
+-- security definer evita recursão nas policies da própria tabela alunos.
+create or replace function public.is_instrutor()
+returns boolean
+language sql
+security definer
+stable
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.alunos
+    where id = auth.uid() and funcao = 'instrutor'
+  );
+$$;
+
 drop policy if exists "aluno le proprio perfil" on public.alunos;
 create policy "aluno le proprio perfil" on public.alunos
-  for select using (auth.uid() = id);
+  for select using (auth.uid() = id or public.is_instrutor());
 
 drop policy if exists "aluno edita proprio perfil" on public.alunos;
 create policy "aluno edita proprio perfil" on public.alunos
@@ -118,9 +137,37 @@ drop policy if exists "exercicios legiveis" on public.treino_exercicios;
 create policy "exercicios legiveis" on public.treino_exercicios
   for select using (auth.role() = 'authenticated');
 
+-- Somente instrutores podem escrever treinos e exercícios.
+drop policy if exists "instrutor cria treino" on public.treinos;
+create policy "instrutor cria treino" on public.treinos
+  for insert with check (public.is_instrutor());
+drop policy if exists "instrutor edita treino" on public.treinos;
+create policy "instrutor edita treino" on public.treinos
+  for update using (public.is_instrutor());
+drop policy if exists "instrutor exclui treino" on public.treinos;
+create policy "instrutor exclui treino" on public.treinos
+  for delete using (public.is_instrutor());
+
+drop policy if exists "instrutor cria exercicio" on public.treino_exercicios;
+create policy "instrutor cria exercicio" on public.treino_exercicios
+  for insert with check (public.is_instrutor());
+drop policy if exists "instrutor edita exercicio" on public.treino_exercicios;
+create policy "instrutor edita exercicio" on public.treino_exercicios
+  for update using (public.is_instrutor());
+drop policy if exists "instrutor exclui exercicio" on public.treino_exercicios;
+create policy "instrutor exclui exercicio" on public.treino_exercicios
+  for delete using (public.is_instrutor());
+
 drop policy if exists "aluno le seus treinos" on public.aluno_treinos;
 create policy "aluno le seus treinos" on public.aluno_treinos
-  for select using (auth.uid() = aluno_id);
+  for select using (auth.uid() = aluno_id or public.is_instrutor());
+
+drop policy if exists "instrutor atribui treino" on public.aluno_treinos;
+create policy "instrutor atribui treino" on public.aluno_treinos
+  for insert with check (public.is_instrutor());
+drop policy if exists "instrutor remove atribuicao" on public.aluno_treinos;
+create policy "instrutor remove atribuicao" on public.aluno_treinos
+  for delete using (public.is_instrutor());
 
 drop policy if exists "aluno le suas conclusoes" on public.treino_conclusoes;
 create policy "aluno le suas conclusoes" on public.treino_conclusoes
@@ -180,8 +227,12 @@ security definer
 set search_path = public
 as $$
 begin
-  insert into public.alunos (id, nome)
-  values (new.id, coalesce(new.raw_user_meta_data->>'nome', split_part(coalesce(new.email, 'aluno'), '@', 1)))
+  insert into public.alunos (id, nome, funcao)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data->>'nome', split_part(coalesce(new.email, 'aluno'), '@', 1)),
+    case when coalesce(new.raw_user_meta_data->>'funcao', '') = 'instrutor' then 'instrutor' else 'aluno' end
+  )
   on conflict (id) do nothing;
 
   insert into public.assinaturas (aluno_id, plano_id, status, valor, proxima_cobranca)
@@ -208,3 +259,95 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- ---------------------------------------------------------------------------
+-- Dados de demonstração mais realistas (seguro para reexecutar)
+-- ---------------------------------------------------------------------------
+
+update public.alunos a
+set
+  nome = case u.email
+    when 'julinhosp83@gmail.com' then 'Júlio Abreu'
+    when 'samuel.abreux@gmail.com' then 'Samuel Abreu'
+    when 'aluno.teste@fitaluno.com' then 'Aluno Teste'
+    else initcap(replace(split_part(coalesce(u.email, 'aluno'), '@', 1), '.', ' '))
+  end,
+  telefone = case u.email
+    when 'julinhosp83@gmail.com' then '(11) 99999-1001'
+    when 'samuel.abreux@gmail.com' then '(11) 99999-1002'
+    when 'aluno.teste@fitaluno.com' then '(11) 99999-1003'
+    else '(11) 98888-0000'
+  end,
+  funcao = case
+    when u.email in ('julinhosp83@gmail.com', 'samuel.abreux@gmail.com') then 'instrutor'
+    else 'aluno'
+  end
+from auth.users u
+where a.id = u.id;
+
+insert into public.treinos (id, titulo, descricao, nivel, duracao_min) values
+  ('b0000000-0000-4000-8000-000000000004', 'Treino D - Hipertrofia', 'Séries mais longas e carga progressiva para ganho de massa.', 'avançado', 60),
+  ('b0000000-0000-4000-8000-000000000005', 'Treino E - Mobilidade e Core', 'Mobilidade articular, estabilidade e resistência abdominal.', 'iniciante', 30)
+on conflict (id) do nothing;
+
+insert into public.treino_exercicios (id, treino_id, nome, series, repeticoes, carga_sugerida, video_url, ordem) values
+  ('c0000000-0000-4000-8000-000000000010', 'b0000000-0000-4000-8000-000000000004', 'Supino inclinado halteres', 5, '8-10', '28 kg', null, 1),
+  ('c0000000-0000-4000-8000-000000000011', 'b0000000-0000-4000-8000-000000000004', 'Agachamento hack', 4, '10-12', '120 kg', null, 2),
+  ('c0000000-0000-4000-8000-000000000012', 'b0000000-0000-4000-8000-000000000004', 'Barra fixa pegada neutra', 4, '8-10', null, null, 3),
+  ('c0000000-0000-4000-8000-000000000013', 'b0000000-0000-4000-8000-000000000005', 'Cat-cow', 2, '12', null, null, 1),
+  ('c0000000-0000-4000-8000-000000000014', 'b0000000-0000-4000-8000-000000000005', 'Dead bug', 3, '10 cada lado', null, null, 2),
+  ('c0000000-0000-4000-8000-000000000015', 'b0000000-0000-4000-8000-000000000005', 'Prancha lateral', 3, '30 seg', null, null, 3)
+on conflict (id) do nothing;
+
+insert into public.aluno_treinos (aluno_id, treino_id)
+select a.id, t.id
+from public.alunos a
+cross join public.treinos t
+where t.id in ('b0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000005')
+on conflict do nothing;
+
+insert into public.treino_conclusoes (aluno_id, treino_id, concluido_em)
+select a.id, t.id, now() - interval '2 days'
+from public.alunos a
+join auth.users u on u.id = a.id
+cross join public.treinos t
+where u.email = 'aluno.teste@fitaluno.com'
+  and t.id in ('b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000005')
+on conflict do nothing;
+
+insert into public.pagamentos (id, aluno_id, descricao, valor, status, metodo, data)
+select 'd0000000-0000-4000-8000-000000000001', u.id, 'Mensalidade - Plano Mensal', 99.90, 'pago', 'PIX', (current_date - interval '1 month')::date
+from auth.users u where u.email = 'aluno.teste@fitaluno.com'
+on conflict (id) do nothing;
+
+insert into public.pagamentos (id, aluno_id, descricao, valor, status, metodo, data)
+select 'd0000000-0000-4000-8000-000000000002', u.id, 'Mensalidade - Plano Mensal', 99.90, 'pago', 'PIX', (current_date - interval '2 months')::date
+from auth.users u where u.email = 'aluno.teste@fitaluno.com'
+on conflict (id) do nothing;
+
+insert into public.pagamentos (id, aluno_id, descricao, valor, status, metodo, data)
+select 'd0000000-0000-4000-8000-000000000003', u.id, 'Mensalidade - Plano Mensal', 99.90, 'pago', 'PIX', (current_date - interval '3 months')::date
+from auth.users u where u.email = 'aluno.teste@fitaluno.com'
+on conflict (id) do nothing;
+
+insert into public.pagamentos (id, aluno_id, descricao, valor, status, metodo, data)
+select 'd0000000-0000-4000-8000-000000000004', u.id, 'Mensalidade - Plano Mensal', 99.90, 'pago', 'PIX', (current_date - interval '1 month')::date
+from auth.users u where u.email = 'julinhosp83@gmail.com'
+on conflict (id) do nothing;
+
+insert into public.pagamentos (id, aluno_id, descricao, valor, status, metodo, data)
+select 'd0000000-0000-4000-8000-000000000005', u.id, 'Mensalidade - Plano Mensal', 99.90, 'pago', 'PIX', (current_date - interval '2 months')::date
+from auth.users u where u.email = 'julinhosp83@gmail.com'
+on conflict (id) do nothing;
+
+insert into public.pagamentos (id, aluno_id, descricao, valor, status, metodo, data)
+select 'd0000000-0000-4000-8000-000000000006', u.id, 'Mensalidade - Plano Mensal', 99.90, 'pago', 'PIX', (current_date - interval '3 months')::date
+from auth.users u where u.email = 'julinhosp83@gmail.com'
+on conflict (id) do nothing;
+
+update public.assinaturas
+set proxima_cobranca = (current_date + interval '17 days')::date
+where aluno_id in (
+  select id from auth.users
+  where email in ('aluno.teste@fitaluno.com', 'julinhosp83@gmail.com')
+);

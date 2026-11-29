@@ -24,6 +24,16 @@ const itens: { id: Tab; label: string; icon: ReactNode }[] = [
     ),
   },
   {
+    id: "instrutor",
+    label: "Instrutor",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 3v18M5 8l7-4 7 4" />
+        <path d="M6 12h12M8 16h8" />
+      </svg>
+    ),
+  },
+  {
     id: "financeiro",
     label: "Financeiro",
     icon: (
@@ -48,13 +58,21 @@ const itens: { id: Tab; label: string; icon: ReactNode }[] = [
 export default function BottomNav({
   active,
   onChange,
+  ehInstrutor,
 }: {
   active: Tab;
   onChange: (tab: Tab) => void;
+  ehInstrutor: boolean;
 }) {
+  const visiveis = itens.filter((item) => item.id !== "instrutor" || ehInstrutor);
+
   return (
-    <nav className="bottom-nav" aria-label="Navegação principal">
-      {itens.map((item) => (
+    <nav
+      className="bottom-nav"
+      aria-label="Navegação principal"
+      style={{ gridTemplateColumns: `repeat(${visiveis.length}, 1fr)` }}
+    >
+      {visiveis.map((item) => (
         <button
           key={item.id}
           className={active === item.id ? "nav-item ativo" : "nav-item"}

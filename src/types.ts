@@ -4,6 +4,7 @@ export interface Aluno {
   telefone: string | null;
   avatar_url: string | null;
   criado_em: string;
+  funcao: "aluno" | "instrutor";
 }
 
 export interface Exercicio {
@@ -48,6 +49,20 @@ export interface Pagamento {
   data: string;
 }
 
+export interface Vinculo {
+  id: string;
+  aluno_id: string;
+  treino_id: string;
+  aluno_nome?: string;
+  treino_titulo?: string;
+}
+
+export interface GestaoData {
+  alunos: Aluno[];
+  treinos: Treino[];
+  vinculos: Vinculo[];
+}
+
 export interface AppData {
   aluno: Aluno | null;
   treinos: Treino[];
@@ -56,4 +71,4 @@ export interface AppData {
   conclusoes: string[];
 }
 
-export type Tab = "inicio" | "treinos" | "financeiro" | "perfil";
+export type Tab = "inicio" | "treinos" | "financeiro" | "instrutor" | "perfil";

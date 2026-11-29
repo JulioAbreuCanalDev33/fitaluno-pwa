@@ -4,6 +4,7 @@ import { supabase } from "../supabase";
 type Props = {
   demo: boolean;
   onDemo: () => void;
+  onDemoInstrutor: () => void;
   configured: boolean;
 };
 
@@ -24,7 +25,7 @@ function traduzirErro(err: unknown): string {
   return texto;
 }
 
-export default function Login({ demo, onDemo, configured }: Props) {
+export default function Login({ demo, onDemo, onDemoInstrutor, configured }: Props) {
   const [mode, setMode] = useState<Mode>("login");
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
@@ -178,9 +179,15 @@ export default function Login({ demo, onDemo, configured }: Props) {
           {msg && <div className={`form-msg ${msg.tipo}`}>{msg.texto}</div>}
 
           <button className="btn-primary" type="submit" disabled={loading}>
-            {loading ? "Aguarde..." : demo ? "Entrar na demonstração" : mode === "login" ? "Entrar" : "Criar conta"}
+            {loading ? "Aguarde..." : demo ? "Entrar como aluno" : mode === "login" ? "Entrar" : "Criar conta"}
           </button>
         </form>
+
+        {demo && (
+          <button className="btn-link" onClick={onDemoInstrutor}>
+            Explorar o painel do instrutor
+          </button>
+        )}
 
         {!demo && configured && (
           <button className="btn-link" onClick={enviarLink} disabled={loading}>

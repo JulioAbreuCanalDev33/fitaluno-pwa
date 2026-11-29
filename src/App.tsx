@@ -1,14 +1,21 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase, DEMO, isConfigured } from "./supabase";
-import { demoData, demoSession } from "./demo";
+import {
+  demoData,
+  demoSession,
+  demoGestaoData,
+  demoInstrutorData,
+  demoInstrutorSession,
+} from "./demo";
 import { firstName } from "./format";
-import type { AppData, Exercicio, Plano, Tab, Treino } from "./types";
+import type { AppData, Exercicio, GestaoData, Plano, Tab, Treino } from "./types";
 import Login from "./components/Login";
 import BottomNav from "./components/BottomNav";
 import Home from "./pages/Home";
 import Treinos from "./pages/Treinos";
 import Financeiro from "./pages/Financeiro";
+import Instrutor from "./pages/Instrutor";
 import Perfil from "./pages/Perfil";
 
 const emptyData: AppData = {
@@ -19,12 +26,41 @@ const emptyData: AppData = {
   conclusoes: [],
 };
 
+const emptyGestao: GestaoData = { alunos: [], treinos: [], vinculos: [] };
+
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [data, setData] = useState<AppData>(emptyData);
+  const [gestao, setGestao] = useState<GestaoData>(emptyGestao);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<Tab>("inicio");
   const [error, setError] = useState<string | null>(null);
+
+  const loadGestao = useCallback(async () => {
+    const [{ data: alunos, error: g1 }, { data: treinos, error: g2 }, { data: exercicios, error: g3 }, { data: vinculos, error: g4 }] =
+      await Promise.all([
+        supabase.from("alunos").select("*").order("nome"),
+        supabase.from("treinos").select("*").order("titulo"),
+        supabase.from("treino_exercicios").select("*").order("ordem"),
+        supabase.from("aluno_treinos").select("id, aluno_id, treino_id").order("atribuido_em", { ascending: false }),
+      ]);
+    if (g1) throw new Error(g1.message);
+    if (g2) throw new Error(g2.message);
+    if (g3) throw new Error(g3.message);
+    if (g4) throw new Error(g4.message);
+
+    const listaExercicios = (exercicios ?? []) as Exercicio[];
+    const listaTreinos = ((treinos ?? []) as Omit<Treino, "exercicios">[]).map((treino) => ({
+      ...treino,
+      exercicios: listaExercicios.filter((ex) => ex.treino_id === treino.id),
+    }));
+
+    setGestao({
+      alunos: (alunos ?? []) as GestaoData["alunos"],
+      treinos: listaTreinos,
+      vinculos: (vinculos ?? []) as GestaoData["vinculos"],
+    });
+  }, []);
 
   const loadData = useCallback(async (userId: string) => {
     const { data: aluno, error: e1 } = await supabase
@@ -79,8 +115,9 @@ export default function App() {
     const rawPlano = assinatura?.planos;
     const plano: Plano | null = Array.isArray(rawPlano) ? rawPlano[0] ?? null : rawPlano ?? null;
 
+    const alunoAtual = aluno as AppData["aluno"];
     setData({
-      aluno: aluno as AppData["aluno"],
+      aluno: alunoAtual,
       treinos: treinos.map((treino) => ({
         ...treino,
         exercicios: exercicios.filter((e) => e.treino_id === treino.id),
@@ -89,7 +126,13 @@ export default function App() {
       pagamentos: (pagamentos ?? []) as AppData["pagamentos"],
       conclusoes: (conclusoes ?? []).map((c: { treino_id: string }) => c.treino_id),
     });
-  }, []);
+
+    if (alunoAtual?.funcao === "instrutor") {
+      await loadGestao();
+    } else {
+      setGestao(emptyGestao);
+    }
+  }, [loadGestao]);
 
   useEffect(() => {
     if (DEMO) {
@@ -125,6 +168,7 @@ export default function App() {
           .finally(() => setLoading(false));
       } else {
         setData(emptyData);
+        setGestao(emptyGestao);
         setLoading(false);
       }
     });
@@ -175,17 +219,30 @@ export default function App() {
   const entrarDemo = () => {
     setSession(demoSession);
     setData(demoData);
+    setGestao(demoGestaoData);
     setError(null);
+    setTab("inicio");
+  };
+
+  const entrarDemoInstrutor = () => {
+    setSession(demoInstrutorSession);
+    setData(demoInstrutorData);
+    setGestao(demoGestaoData);
+    setError(null);
+    setTab("instrutor");
   };
 
   const sair = async () => {
     if (DEMO) {
       setSession(null);
       setData(emptyData);
+      setGestao(emptyGestao);
       return;
     }
     await supabase.auth.signOut();
   };
+
+  const ehInstrutor = data.aluno?.funcao === "instrutor";
 
   if (loading) {
     return (
@@ -209,7 +266,12 @@ export default function App() {
             </span>
           </div>
         )}
-        <Login demo={DEMO} onDemo={entrarDemo} configured={isConfigured} />
+        <Login
+          demo={DEMO}
+          onDemo={entrarDemo}
+          onDemoInstrutor={entrarDemoInstrutor}
+          configured={isConfigured}
+        />
       </>
     );
   }
@@ -239,12 +301,20 @@ export default function App() {
         {tab === "inicio" && <Home data={data} onNavigate={setTab} />}
         {tab === "treinos" && <Treinos data={data} onToggle={toggleConclusao} />}
         {tab === "financeiro" && <Financeiro data={data} />}
+        {tab === "instrutor" && ehInstrutor && (
+          <Instrutor
+            gestao={gestao}
+            onGestaoChange={setGestao}
+            onReload={() => loadGestao()}
+            onError={(texto) => setError(texto)}
+          />
+        )}
         {tab === "perfil" && (
           <Perfil data={data} email={session.user.email ?? "—"} onSignOut={sair} />
         )}
       </main>
 
-      <BottomNav active={tab} onChange={setTab} />
+      <BottomNav active={tab} onChange={setTab} ehInstrutor={ehInstrutor} />
     </div>
   );
 }
