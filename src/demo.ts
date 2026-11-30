@@ -1,4 +1,4 @@
-import type { AppData, GestaoData } from "./types";
+import type { AppData } from "./types";
 
 export const demoSession = {
   user: {
@@ -15,7 +15,6 @@ export const demoData: AppData = {
     telefone: null,
     avatar_url: null,
     criado_em: new Date().toISOString(),
-    funcao: "aluno",
   },
   treinos: [
     {
@@ -64,56 +63,8 @@ export const demoData: AppData = {
   },
   pagamentos: [
     { id: "p1", descricao: "Mensalidade - Plano Mensal", valor: 99.9, status: "pago", metodo: "PIX", data: new Date().toISOString().slice(0, 10) },
-    { id: "p2", descricao: "Mensalidade - Plano Mensal", valor: 99.9, status: "pago", metodo: "PIX", data: new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10) },
+    { id: "p2", descricao: "Mensalidade - Plano Mensal", valor: 99.9, status: "pago", metodo: "Cartão de crédito Visa •••• 4242", data: new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10) },
+    { id: "p3", descricao: "Mensalidade - Plano Mensal", valor: 99.9, status: "pago", metodo: "Cartão de débito Mastercard •••• 1881", data: new Date(Date.now() - 60 * 86400000).toISOString().slice(0, 10) },
   ],
   conclusoes: [],
-};
-
-export const demoInstrutorSession = {
-  user: {
-    id: "demo-instrutor",
-    email: "instrutor@exemplo.com",
-    user_metadata: { nome: "Instrutor Demo" },
-  },
-} as never;
-
-export const demoInstrutorData: AppData = {
-  ...demoData,
-  aluno: {
-    id: "demo-instrutor",
-    nome: "Instrutor Demo",
-    telefone: "(11) 99999-0000",
-    avatar_url: null,
-    criado_em: new Date().toISOString(),
-    funcao: "instrutor",
-  },
-};
-
-export const demoGestaoData: GestaoData = {
-  alunos: [
-    { ...demoData.aluno!, nome: "Aluno Demo" },
-    {
-      id: "demo-aluno-2",
-      nome: "Marina Costa",
-      telefone: "(11) 98888-1234",
-      avatar_url: null,
-      criado_em: new Date().toISOString(),
-      funcao: "aluno",
-    },
-    {
-      id: "demo-aluno-3",
-      nome: "Rafael Nunes",
-      telefone: "(11) 97777-5678",
-      avatar_url: null,
-      criado_em: new Date().toISOString(),
-      funcao: "aluno",
-    },
-  ],
-  treinos: demoData.treinos,
-  vinculos: [
-    { id: "demo-v1", aluno_id: "demo-user", treino_id: "demo-t1", aluno_nome: "Aluno Demo", treino_titulo: "Treino A - Força" },
-    { id: "demo-v2", aluno_id: "demo-user", treino_id: "demo-t2", aluno_nome: "Aluno Demo", treino_titulo: "Treino B - Cardio e Core" },
-    { id: "demo-v3", aluno_id: "demo-aluno-2", treino_id: "demo-t1", aluno_nome: "Marina Costa", treino_titulo: "Treino A - Força" },
-    { id: "demo-v4", aluno_id: "demo-aluno-3", treino_id: "demo-t3", aluno_nome: "Rafael Nunes", treino_titulo: "Treino C - Full Body" },
-  ],
 };

@@ -87,8 +87,8 @@ export default function Treinos({
       {data.treinos.length === 0 ? (
         <div className="empty-card">
           <span>🏋️</span>
-          <strong>Nenhum treino atribuído</strong>
-          <p>Quando seu instrutor liberar um treino, ele aparece aqui.</p>
+          <strong>Nenhum treino disponível</strong>
+          <p>Novos treinos aparecem aqui automaticamente.</p>
         </div>
       ) : (
         <div className="card-list">

@@ -1,21 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase, DEMO, isConfigured } from "./supabase";
-import {
-  demoData,
-  demoSession,
-  demoGestaoData,
-  demoInstrutorData,
-  demoInstrutorSession,
-} from "./demo";
+import { demoData, demoSession } from "./demo";
 import { firstName } from "./format";
-import type { AppData, Exercicio, GestaoData, Plano, Tab, Treino } from "./types";
+import type { AppData, Exercicio, Plano, Tab, Treino } from "./types";
 import Login from "./components/Login";
 import BottomNav from "./components/BottomNav";
 import Home from "./pages/Home";
 import Treinos from "./pages/Treinos";
 import Financeiro from "./pages/Financeiro";
-import Instrutor from "./pages/Instrutor";
 import Perfil from "./pages/Perfil";
 
 const emptyData: AppData = {
@@ -26,113 +19,64 @@ const emptyData: AppData = {
   conclusoes: [],
 };
 
-const emptyGestao: GestaoData = { alunos: [], treinos: [], vinculos: [] };
-
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [data, setData] = useState<AppData>(emptyData);
-  const [gestao, setGestao] = useState<GestaoData>(emptyGestao);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<Tab>("inicio");
   const [error, setError] = useState<string | null>(null);
 
-  const loadGestao = useCallback(async () => {
-    const [{ data: alunos, error: g1 }, { data: treinos, error: g2 }, { data: exercicios, error: g3 }, { data: vinculos, error: g4 }] =
-      await Promise.all([
-        supabase.from("alunos").select("*").order("nome"),
-        supabase.from("treinos").select("*").order("titulo"),
-        supabase.from("treino_exercicios").select("*").order("ordem"),
-        supabase.from("aluno_treinos").select("id, aluno_id, treino_id").order("atribuido_em", { ascending: false }),
-      ]);
-    if (g1) throw new Error(g1.message);
-    if (g2) throw new Error(g2.message);
-    if (g3) throw new Error(g3.message);
-    if (g4) throw new Error(g4.message);
-
-    const listaExercicios = (exercicios ?? []) as Exercicio[];
-    const listaTreinos = ((treinos ?? []) as Omit<Treino, "exercicios">[]).map((treino) => ({
-      ...treino,
-      exercicios: listaExercicios.filter((ex) => ex.treino_id === treino.id),
-    }));
-
-    setGestao({
-      alunos: (alunos ?? []) as GestaoData["alunos"],
-      treinos: listaTreinos,
-      vinculos: (vinculos ?? []) as GestaoData["vinculos"],
-    });
-  }, []);
-
   const loadData = useCallback(async (userId: string) => {
-    const { data: aluno, error: e1 } = await supabase
-      .from("alunos")
-      .select("*")
-      .eq("id", userId)
-      .maybeSingle();
+    const [
+      { data: aluno, error: e1 },
+      { data: treinos, error: e2 },
+      { data: exercicios, error: e3 },
+      { data: assinatura, error: e4 },
+      { data: pagamentos, error: e5 },
+      { data: conclusoes, error: e6 },
+    ] = await Promise.all([
+      supabase.from("alunos").select("*").eq("id", userId).maybeSingle(),
+      // Todos os treinos do catálogo ficam disponíveis automaticamente.
+      supabase.from("treinos").select("*").order("titulo"),
+      supabase.from("treino_exercicios").select("*").order("ordem"),
+      supabase
+        .from("assinaturas")
+        .select("*, planos (nome, periodicidade)")
+        .eq("aluno_id", userId)
+        .order("criado_em", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabase
+        .from("pagamentos")
+        .select("*")
+        .eq("aluno_id", userId)
+        .order("data", { ascending: false })
+        .limit(12),
+      supabase.from("treino_conclusoes").select("treino_id").eq("aluno_id", userId),
+    ]);
+
     if (e1) throw new Error(e1.message);
-
-    const { data: vinculos, error: e2 } = await supabase
-      .from("aluno_treinos")
-      .select("treino_id")
-      .eq("aluno_id", userId);
     if (e2) throw new Error(e2.message);
-
-    const ids = (vinculos ?? []).map((v: { treino_id: string }) => v.treino_id);
-    let treinos: Treino[] = [];
-    let exercicios: Exercicio[] = [];
-
-    if (ids.length > 0) {
-      const [{ data: t, error: e3 }, { data: ex, error: e4 }] = await Promise.all([
-        supabase.from("treinos").select("*").in("id", ids).order("titulo"),
-        supabase.from("treino_exercicios").select("*").in("treino_id", ids).order("ordem"),
-      ]);
-      if (e3) throw new Error(e3.message);
-      if (e4) throw new Error(e4.message);
-      treinos = (t ?? []) as Treino[];
-      exercicios = (ex ?? []) as Exercicio[];
-    }
-
-    const [{ data: assinatura, error: e5 }, { data: pagamentos, error: e6 }, { data: conclusoes, error: e7 }] =
-      await Promise.all([
-        supabase
-          .from("assinaturas")
-          .select("*, planos (nome, periodicidade)")
-          .eq("aluno_id", userId)
-          .order("criado_em", { ascending: false })
-          .limit(1)
-          .maybeSingle(),
-        supabase
-          .from("pagamentos")
-          .select("*")
-          .eq("aluno_id", userId)
-          .order("data", { ascending: false })
-          .limit(12),
-        supabase.from("treino_conclusoes").select("treino_id").eq("aluno_id", userId),
-      ]);
+    if (e3) throw new Error(e3.message);
+    if (e4) throw new Error(e4.message);
     if (e5) throw new Error(e5.message);
     if (e6) throw new Error(e6.message);
-    if (e7) throw new Error(e7.message);
 
+    const listaExercicios = (exercicios ?? []) as Exercicio[];
     const rawPlano = assinatura?.planos;
     const plano: Plano | null = Array.isArray(rawPlano) ? rawPlano[0] ?? null : rawPlano ?? null;
 
-    const alunoAtual = aluno as AppData["aluno"];
     setData({
-      aluno: alunoAtual,
-      treinos: treinos.map((treino) => ({
+      aluno: (aluno ?? null) as AppData["aluno"],
+      treinos: ((treinos ?? []) as Omit<Treino, "exercicios">[]).map((treino) => ({
         ...treino,
-        exercicios: exercicios.filter((e) => e.treino_id === treino.id),
+        exercicios: listaExercicios.filter((exercicio) => exercicio.treino_id === treino.id),
       })),
       assinatura: assinatura ? ({ ...assinatura, planos: plano } as AppData["assinatura"]) : null,
       pagamentos: (pagamentos ?? []) as AppData["pagamentos"],
       conclusoes: (conclusoes ?? []).map((c: { treino_id: string }) => c.treino_id),
     });
-
-    if (alunoAtual?.funcao === "instrutor") {
-      await loadGestao();
-    } else {
-      setGestao(emptyGestao);
-    }
-  }, [loadGestao]);
+  }, []);
 
   useEffect(() => {
     if (DEMO) {
@@ -168,7 +112,6 @@ export default function App() {
           .finally(() => setLoading(false));
       } else {
         setData(emptyData);
-        setGestao(emptyGestao);
         setLoading(false);
       }
     });
@@ -219,30 +162,18 @@ export default function App() {
   const entrarDemo = () => {
     setSession(demoSession);
     setData(demoData);
-    setGestao(demoGestaoData);
     setError(null);
     setTab("inicio");
-  };
-
-  const entrarDemoInstrutor = () => {
-    setSession(demoInstrutorSession);
-    setData(demoInstrutorData);
-    setGestao(demoGestaoData);
-    setError(null);
-    setTab("instrutor");
   };
 
   const sair = async () => {
     if (DEMO) {
       setSession(null);
       setData(emptyData);
-      setGestao(emptyGestao);
       return;
     }
     await supabase.auth.signOut();
   };
-
-  const ehInstrutor = data.aluno?.funcao === "instrutor";
 
   if (loading) {
     return (
@@ -266,12 +197,7 @@ export default function App() {
             </span>
           </div>
         )}
-        <Login
-          demo={DEMO}
-          onDemo={entrarDemo}
-          onDemoInstrutor={entrarDemoInstrutor}
-          configured={isConfigured}
-        />
+        <Login demo={DEMO} onDemo={entrarDemo} configured={isConfigured} />
       </>
     );
   }
@@ -301,20 +227,12 @@ export default function App() {
         {tab === "inicio" && <Home data={data} onNavigate={setTab} />}
         {tab === "treinos" && <Treinos data={data} onToggle={toggleConclusao} />}
         {tab === "financeiro" && <Financeiro data={data} />}
-        {tab === "instrutor" && ehInstrutor && (
-          <Instrutor
-            gestao={gestao}
-            onGestaoChange={setGestao}
-            onReload={() => loadGestao()}
-            onError={(texto) => setError(texto)}
-          />
-        )}
         {tab === "perfil" && (
           <Perfil data={data} email={session.user.email ?? "—"} onSignOut={sair} />
         )}
       </main>
 
-      <BottomNav active={tab} onChange={setTab} ehInstrutor={ehInstrutor} />
+      <BottomNav active={tab} onChange={setTab} />
     </div>
   );
 }

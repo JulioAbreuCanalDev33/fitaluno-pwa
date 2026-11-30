@@ -4,7 +4,7 @@
 
 ### Seu treino e sua rotina financeira em um só lugar.
 
-Uma Progressive Web App (PWA) mobile-first para alunos acompanharem treinos, planos e pagamentos — com experiência instalável no iPhone, painel do instrutor e backend no Supabase.
+Uma Progressive Web App (PWA) mobile-first para alunos acompanharem treinos, planos e pagamentos — com experiência instalável no iPhone, treinos liberados automaticamente e backend no Supabase.
 
 [**Abrir aplicação**](https://fitaluno.vercel.app) · [**Repositório**](https://github.com/JulioAbreuCanalDev33/fitaluno-pwa) · [**Reportar problema**](https://github.com/JulioAbreuCanalDev33/fitaluno-pwa/issues)
 
@@ -41,7 +41,7 @@ Uma Progressive Web App (PWA) mobile-first para alunos acompanharem treinos, pla
 
 ## Sobre o projeto
 
-O **FitAluno** reúne em uma interface simples e adaptada para celular as informações essenciais da rotina de treino. O aluno consulta os exercícios atribuídos, acompanha o plano e confere o histórico financeiro. O instrutor cria treinos e atribui aos alunos. Autenticação e dados ficam no Supabase.
+O **FitAluno** reúne em uma interface simples e adaptada para celular as informações essenciais da rotina de treino. O aluno consulta os exercícios disponíveis, acompanha o plano e confere o histórico financeiro. Os treinos do catálogo aparecem automaticamente para todos os alunos — sem aba de instrutor nem atribuições manuais. Autenticação e dados ficam no Supabase.
 
 > Projeto independente, inspirado em funcionalidades comuns de plataformas fitness. **Não é afiliado, patrocinado ou endossado pela Next Fit.**
 
@@ -52,20 +52,14 @@ O **FitAluno** reúne em uma interface simples e adaptada para celular as inform
 - **Conta:** cadastro e login com e-mail e senha pelo Supabase Auth, além de magic link.
 - **Perfil:** criado automaticamente no cadastro.
 - **Visão geral:** resumo do plano, dos treinos, do progresso e da próxima cobrança.
-- **Treinos:** lista atribuída e detalhe com séries, repetições, carga e vídeo.
+- **Treinos:** catálogo disponível automaticamente, com detalhe de séries, repetições, carga e vídeo.
 - **Conclusão:** botão **Marcar como concluído**, salvo no banco.
 - **Financeiro:** assinatura, plano, valor, próxima cobrança e histórico de pagamentos.
+- **Forma de pagamento:** escolha entre **PIX**, **cartão de crédito** e **cartão de débito**, com validação e máscara; apenas bandeira e últimos 4 dígitos ficam salvos no aparelho.
 - **PWA:** instalação na tela inicial do iPhone, ícone próprio e interface offline.
 - **Modo demonstração:** explore a interface sem configurar o Supabase.
 
-### Instrutor
-
-- Aba **Instrutor** visível apenas para perfis `instrutor`.
-- Criar treinos com título, descrição, nível e duração.
-- Adicionar/remover exercícios com séries, repetições, carga e link de vídeo.
-- Atribuir treinos a alunos e remover atribuições.
-- Excluir treinos; exercícios e vínculos são removidos em cascata.
-- RLS garante que alunos comuns não criem treinos nem vejam a lista de alunos.
+> O catálogo de treinos é administrado diretamente no banco (SQL Editor do Supabase). Como toda escrita é bloqueada por RLS no app, qualquer treino cadastrado aparece para todos os alunos na próxima abertura.
 
 ## Tecnologias e linguagens
 
@@ -108,17 +102,9 @@ O projeto em produção é https://supabase.com/dashboard/project/idduoilpmwdajh
 2. No **SQL Editor**, execute o conteúdo de [`supabase/schema.sql`](supabase/schema.sql).
 3. Em **Project Settings → API**, obtenha a **Project URL** e a **publishable key**.
 
-#### Promover um usuário a instrutor
+#### Treinos automáticos
 
-Novos cadastros viram `aluno` por padrão. Para promover:
-
-```sql
-update public.alunos
-set funcao = 'instrutor'
-where id = (select id from auth.users where email = 'email@do.instrutor.com');
-```
-
-Também é possível enviar `options.data.funcao = 'instrutor'` no `signUp`. No projeto atual já são instrutores `julinhosp83@gmail.com` e `samuel.abreux@gmail.com`.
+Não há perfis nem atribuições manuais. Para publicar um treino, insira-o em `public.treinos` e seus exercícios em `public.treino_exercicios` pelo SQL Editor; ele aparecerá para todos os alunos autenticados. O `schema.sql` inclui uma migração que remove o antigo papel de instrutor e a tabela de vínculos em projetos já existentes — pode reexecutá-lo sem duplicar dados.
 
 ### 2. Instalar e iniciar
 
@@ -141,7 +127,7 @@ Adicione ao `.env.local`:
 VITE_DEMO=true
 ```
 
-Na tela de login é possível entrar como **aluno** ou explorar o **painel do instrutor** com dados de exemplo.
+Na tela de login, use **Entrar na demonstração** para explorar o app com dados de exemplo — inclusive o histórico com PIX, crédito e débito.
 
 ## Scripts disponíveis
 
@@ -150,6 +136,7 @@ Na tela de login é possível entrar como **aluno** ou explorar o **painel do in
 | `npm run dev` | Inicia o servidor de desenvolvimento. |
 | `npm run build` | Verifica os tipos TypeScript e gera a versão de produção em `dist/`. |
 | `npm run preview` | Executa uma prévia local do build de produção. |
+| `npm test` | Roda os testes da validação de cartões (PIX/crédito/débito). |
 
 ## Publicação
 
@@ -186,22 +173,24 @@ A instalação de PWAs no iOS é limitada em outros navegadores; use o Safari.
 ├── public/                 # Manifesto, service worker e ícones da PWA
 ├── src/
 │   ├── components/
-│   │   ├── BottomNav.tsx   # Navegação inferior (aba Instrutor condicional)
-│   │   └── Login.tsx       # Login, cadastro, magic link e modos demo
+│   │   ├── BottomNav.tsx   # Navegação inferior (Início, Treinos, Financeiro, Perfil)
+│   │   └── Login.tsx       # Login, cadastro, magic link e modo demo
 │   ├── pages/
 │   │   ├── Home.tsx        # Resumo do aluno
 │   │   ├── Treinos.tsx     # Lista e detalhes dos treinos
-│   │   ├── Financeiro.tsx  # Plano, assinatura e pagamentos
-│   │   ├── Instrutor.tsx   # Criação de treinos e atribuições
+│   │   ├── Financeiro.tsx  # Plano, PIX, crédito/débito e histórico
 │   │   └── Perfil.tsx      # Conta e encerramento de sessão
 │   ├── App.tsx             # Sessão, carregamento e troca de abas
 │   ├── demo.ts             # Dados do modo demonstração
-│   ├── format.ts           # Formatação
+│   ├── format.ts           # Formatação de moeda e data
+│   ├── pagamentos.ts       # Máscaras, Luhn e persistência do método escolhido
 │   ├── styles.css          # Estilos mobile-first
 │   ├── supabase.ts         # Cliente Supabase
 │   └── types.ts            # Tipos TypeScript
+├── tests/
+│   └── pagamentos.test.ts  # Testes da validação de cartões
 └── supabase/
-    └── schema.sql          # Tabelas, RLS, papéis, dados iniciais e gatilho
+    └── schema.sql          # Tabelas, RLS, dados iniciais, gatilho e migração
 ```
 
 ## Dados de demonstração em produção
@@ -209,16 +198,15 @@ A instalação de PWAs no iOS é limitada em outros navegadores; use o Safari.
 O `schema.sql` é idempotente e já populou o projeto com:
 
 - nomes e telefones realistas nos alunos existentes;
-- 2 instrutores e os demais como alunos;
-- 5 treinos e 15 exercícios;
-- 15 atribuições e 5 conclusões de treino;
-- 9 pagamentos e assinaturas com próxima cobrança.
+- 5 treinos e 15 exercícios disponíveis para todos;
+- 5 conclusões de treino;
+- 9 pagamentos (PIX, crédito e débito) e assinaturas com próxima cobrança.
 
 Pode reexecutar o SQL sem duplicar registros.
 
 ## Escopo atual
 
-- O app exibe plano e histórico, mas **não processa cobranças reais**. Pagamentos exigem integração com um gateway e um fluxo seguro de confirmação, como webhook ou Edge Function.
+- O app permite escolher PIX, crédito ou débito, mas **não processa cobranças reais**. O cartão é uma preferência local: número completo e CVV nunca são salvos. Para cobrar, conecte um gateway com webhook ou Edge Function.
 - Ainda não há evolução de carga nem avaliações físicas.
 - Ainda não há agendamento de aulas.
 - Notificações push remotas ainda não estão disponíveis (o service worker já existe).
@@ -227,7 +215,7 @@ Pode reexecutar o SQL sem duplicar registros.
 
 - Acompanhamento da evolução de cargas e avaliações físicas.
 - Agendamento de aulas.
-- Checkout com PIX e confirmação de pagamento.
+- Checkout real com PIX e cartão de crédito/débito via gateway.
 - Notificações push com VAPID/Edge Function.
 
 ## Contribuições

@@ -44,13 +44,8 @@ create table if not exists public.treino_exercicios (
   ordem integer default 0
 );
 
-create table if not exists public.aluno_treinos (
-  id uuid primary key default gen_random_uuid(),
-  aluno_id uuid not null references public.alunos(id) on delete cascade,
-  treino_id uuid not null references public.treinos(id) on delete cascade,
-  atribuido_em timestamptz not null default now(),
-  unique (aluno_id, treino_id)
-);
+-- Os treinos são disponibilizados a todos os alunos automaticamente: não há mais
+-- tabela de vínculos manuais (aluno_treinos).
 
 create table if not exists public.treino_conclusoes (
   id uuid primary key default gen_random_uuid(),
@@ -80,15 +75,32 @@ create table if not exists public.pagamentos (
   data date not null default current_date
 );
 
--- Papel do usuário: aluno (padrão) ou instrutor (gestor dos treinos).
-alter table public.alunos add column if not exists funcao text not null default 'aluno';
-alter table public.alunos drop constraint if exists alunos_funcao_check;
-alter table public.alunos add constraint alunos_funcao_check check (funcao in ('aluno', 'instrutor'));
-
-create index if not exists idx_aluno_treinos_aluno on public.aluno_treinos(aluno_id);
 create index if not exists idx_exercicios_treino on public.treino_exercicios(treino_id);
 create index if not exists idx_pagamentos_aluno on public.pagamentos(aluno_id);
 create index if not exists idx_assinaturas_aluno on public.assinaturas(aluno_id);
+
+-- ---------------------------------------------------------------------------
+-- Migração (segura para reexecutar): remove o papel de instrutor e os vínculos
+-- manuais de treinos. Todos os treinos passam a valer para todos os alunos.
+-- ---------------------------------------------------------------------------
+
+drop policy if exists "aluno le proprio perfil" on public.alunos;
+drop policy if exists "instrutor cria treino" on public.treinos;
+drop policy if exists "instrutor edita treino" on public.treinos;
+drop policy if exists "instrutor exclui treino" on public.treinos;
+drop policy if exists "instrutor cria exercicio" on public.treino_exercicios;
+drop policy if exists "instrutor edita exercicio" on public.treino_exercicios;
+drop policy if exists "instrutor exclui exercicio" on public.treino_exercicios;
+
+do $$
+begin
+  if to_regclass('public.aluno_treinos') is not null then
+    drop table public.aluno_treinos cascade;
+  end if;
+end $$;
+
+alter table public.alunos drop column if exists funcao;
+drop function if exists public.is_instrutor();
 
 -- ---------------------------------------------------------------------------
 -- Row Level Security: cada aluno vê somente os próprios dados
@@ -98,28 +110,13 @@ alter table public.alunos enable row level security;
 alter table public.planos enable row level security;
 alter table public.treinos enable row level security;
 alter table public.treino_exercicios enable row level security;
-alter table public.aluno_treinos enable row level security;
 alter table public.treino_conclusoes enable row level security;
 alter table public.assinaturas enable row level security;
 alter table public.pagamentos enable row level security;
 
--- security definer evita recursão nas policies da própria tabela alunos.
-create or replace function public.is_instrutor()
-returns boolean
-language sql
-security definer
-stable
-set search_path = public
-as $$
-  select exists (
-    select 1 from public.alunos
-    where id = auth.uid() and funcao = 'instrutor'
-  );
-$$;
-
 drop policy if exists "aluno le proprio perfil" on public.alunos;
 create policy "aluno le proprio perfil" on public.alunos
-  for select using (auth.uid() = id or public.is_instrutor());
+  for select using (auth.uid() = id);
 
 drop policy if exists "aluno edita proprio perfil" on public.alunos;
 create policy "aluno edita proprio perfil" on public.alunos
@@ -137,37 +134,9 @@ drop policy if exists "exercicios legiveis" on public.treino_exercicios;
 create policy "exercicios legiveis" on public.treino_exercicios
   for select using (auth.role() = 'authenticated');
 
--- Somente instrutores podem escrever treinos e exercícios.
-drop policy if exists "instrutor cria treino" on public.treinos;
-create policy "instrutor cria treino" on public.treinos
-  for insert with check (public.is_instrutor());
-drop policy if exists "instrutor edita treino" on public.treinos;
-create policy "instrutor edita treino" on public.treinos
-  for update using (public.is_instrutor());
-drop policy if exists "instrutor exclui treino" on public.treinos;
-create policy "instrutor exclui treino" on public.treinos
-  for delete using (public.is_instrutor());
-
-drop policy if exists "instrutor cria exercicio" on public.treino_exercicios;
-create policy "instrutor cria exercicio" on public.treino_exercicios
-  for insert with check (public.is_instrutor());
-drop policy if exists "instrutor edita exercicio" on public.treino_exercicios;
-create policy "instrutor edita exercicio" on public.treino_exercicios
-  for update using (public.is_instrutor());
-drop policy if exists "instrutor exclui exercicio" on public.treino_exercicios;
-create policy "instrutor exclui exercicio" on public.treino_exercicios
-  for delete using (public.is_instrutor());
-
-drop policy if exists "aluno le seus treinos" on public.aluno_treinos;
-create policy "aluno le seus treinos" on public.aluno_treinos
-  for select using (auth.uid() = aluno_id or public.is_instrutor());
-
-drop policy if exists "instrutor atribui treino" on public.aluno_treinos;
-create policy "instrutor atribui treino" on public.aluno_treinos
-  for insert with check (public.is_instrutor());
-drop policy if exists "instrutor remove atribuicao" on public.aluno_treinos;
-create policy "instrutor remove atribuicao" on public.aluno_treinos
-  for delete using (public.is_instrutor());
+-- Catálogo de treinos: leitura para alunos autenticados, escrita apenas pelo
+-- administrador do banco (fora do app). Qualquer treino cadastrado aparece para
+-- todos os alunos, sem atribuição manual.
 
 drop policy if exists "aluno le suas conclusoes" on public.treino_conclusoes;
 create policy "aluno le suas conclusoes" on public.treino_conclusoes
@@ -217,7 +186,7 @@ insert into public.treino_exercicios (id, treino_id, nome, series, repeticoes, c
 on conflict (id) do nothing;
 
 -- ---------------------------------------------------------------------------
--- Novo usuário: cria perfil, assinatura e atribui os treinos
+-- Novo usuário: cria perfil e assinatura (os treinos já são automáticos)
 -- ---------------------------------------------------------------------------
 
 create or replace function public.handle_new_user()
@@ -227,11 +196,10 @@ security definer
 set search_path = public
 as $$
 begin
-  insert into public.alunos (id, nome, funcao)
+  insert into public.alunos (id, nome)
   values (
     new.id,
-    coalesce(new.raw_user_meta_data->>'nome', split_part(coalesce(new.email, 'aluno'), '@', 1)),
-    case when coalesce(new.raw_user_meta_data->>'funcao', '') = 'instrutor' then 'instrutor' else 'aluno' end
+    coalesce(new.raw_user_meta_data->>'nome', split_part(coalesce(new.email, 'aluno'), '@', 1))
   )
   on conflict (id) do nothing;
 
@@ -246,10 +214,6 @@ begin
   from public.planos p
   where p.nome = 'Plano Mensal'
   limit 1;
-
-  insert into public.aluno_treinos (aluno_id, treino_id)
-  select new.id, t.id from public.treinos t
-  on conflict do nothing;
 
   return new;
 end;
@@ -277,10 +241,6 @@ set
     when 'samuel.abreux@gmail.com' then '(11) 99999-1002'
     when 'aluno.teste@fitaluno.com' then '(11) 99999-1003'
     else '(11) 98888-0000'
-  end,
-  funcao = case
-    when u.email in ('julinhosp83@gmail.com', 'samuel.abreux@gmail.com') then 'instrutor'
-    else 'aluno'
   end
 from auth.users u
 where a.id = u.id;
@@ -298,13 +258,6 @@ insert into public.treino_exercicios (id, treino_id, nome, series, repeticoes, c
   ('c0000000-0000-4000-8000-000000000014', 'b0000000-0000-4000-8000-000000000005', 'Dead bug', 3, '10 cada lado', null, null, 2),
   ('c0000000-0000-4000-8000-000000000015', 'b0000000-0000-4000-8000-000000000005', 'Prancha lateral', 3, '30 seg', null, null, 3)
 on conflict (id) do nothing;
-
-insert into public.aluno_treinos (aluno_id, treino_id)
-select a.id, t.id
-from public.alunos a
-cross join public.treinos t
-where t.id in ('b0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000005')
-on conflict do nothing;
 
 insert into public.treino_conclusoes (aluno_id, treino_id, concluido_em)
 select a.id, t.id, now() - interval '2 days'
@@ -351,3 +304,12 @@ where aluno_id in (
   select id from auth.users
   where email in ('aluno.teste@fitaluno.com', 'julinhosp83@gmail.com')
 );
+
+-- Histórico com exemplos de PIX, cartão de crédito e cartão de débito.
+update public.pagamentos
+set metodo = 'Cartão de crédito Visa •••• 4242'
+where id = 'd0000000-0000-4000-8000-000000000002';
+
+update public.pagamentos
+set metodo = 'Cartão de débito Mastercard •••• 1881'
+where id = 'd0000000-0000-4000-8000-000000000005';

@@ -13,7 +13,7 @@ export default function Home({ data, onNavigate }: { data: AppData; onNavigate: 
       <section className="hero">
         <span className="eyebrow">Bem-vindo de volta 👋</span>
         <h1>Olá, {firstName(data.aluno?.nome)}!</h1>
-        <p>{total > 0 ? "Bora treinar? Seus exercícios estão prontos." : "Seu treino será atribuído em breve."}</p>
+        <p>{total > 0 ? "Bora treinar? Seus exercícios estão prontos." : "Seus treinos aparecem aqui automaticamente."}</p>
         <button className="btn-primary" onClick={() => onNavigate("treinos")}>
           Ver meus treinos <span aria-hidden>→</span>
         </button>
