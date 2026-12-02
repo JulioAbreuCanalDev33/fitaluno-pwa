@@ -106,7 +106,7 @@ O projeto em produção é https://supabase.com/dashboard/project/idduoilpmwdajh
 
 Não há perfis nem atribuições manuais. Para publicar um treino, insira-o em `public.treinos` e seus exercícios em `public.treino_exercicios` pelo SQL Editor; ele aparecerá para todos os alunos autenticados. O `schema.sql` inclui uma migração que remove o antigo papel de instrutor e a tabela de vínculos em projetos já existentes — pode reexecutá-lo sem duplicar dados.
 
-Todo exercício exibe um vídeo de demonstração. Preencha `video_url` com o link desejado; se ele estiver vazio, o app abre automaticamente uma busca de execução no YouTube pelo nome do exercício. O `schema.sql` também preenche os vídeos do catálogo inicial em bancos já existentes.
+Todo exercício exibe um vídeo de demonstração focado no movimento. O catálogo inicial traz 5 categorias com pelo menos 7 exercícios cada, todos com `video_url` preenchido. Se o link estiver vazio, o app abre automaticamente uma busca de execução no YouTube pelo nome do exercício. O `schema.sql` também preenche e atualiza os vídeos do catálogo inicial em bancos já existentes.
 
 ### 2. Instalar e iniciar
 
@@ -200,7 +200,7 @@ A instalação de PWAs no iOS é limitada em outros navegadores; use o Safari.
 O `schema.sql` é idempotente e já populou o projeto com:
 
 - nomes e telefones realistas nos alunos existentes;
-- 5 treinos e 15 exercícios disponíveis para todos;
+- 5 treinos com pelo menos 7 exercícios cada (35 no total), todos com vídeo, disponíveis para todos;
 - 5 conclusões de treino;
 - 9 pagamentos (PIX, crédito e débito) e assinaturas com próxima cobrança.
 

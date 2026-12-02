@@ -174,15 +174,30 @@ insert into public.treinos (id, titulo, descricao, nivel, duracao_min) values
 on conflict (id) do nothing;
 
 insert into public.treino_exercicios (id, treino_id, nome, series, repeticoes, carga_sugerida, video_url, ordem) values
-  ('c0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'Supino reto', 4, '8-10', '40 kg', 'https://www.youtube.com/results?search_query=supino+reto+execu%C3%A7%C3%A3o', 1),
-  ('c0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'Agachamento livre', 4, '10-12', '60 kg', 'https://www.youtube.com/results?search_query=agachamento+livre+execu%C3%A7%C3%A3o', 2),
-  ('c0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000001', 'Remada sentada', 3, '12', '50 kg', 'https://www.youtube.com/results?search_query=remada+sentada+execu%C3%A7%C3%A3o', 3),
-  ('c0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000002', 'Esteira ergométrica', 1, '20 min', null, 'https://www.youtube.com/results?search_query=esteira+ergom%C3%A9trica+como+usar', 1),
-  ('c0000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000002', 'Prancha isométrica', 3, '45 seg', null, 'https://www.youtube.com/results?search_query=prancha+isom%C3%A9trica+execu%C3%A7%C3%A3o', 2),
-  ('c0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000002', 'Abdominal crunch', 3, '20', null, 'https://www.youtube.com/results?search_query=abdominal+crunch+execu%C3%A7%C3%A3o', 3),
-  ('c0000000-0000-4000-8000-000000000007', 'b0000000-0000-4000-8000-000000000003', 'Levantamento terra', 3, '6-8', '80 kg', 'https://www.youtube.com/results?search_query=levantamento+terra+execu%C3%A7%C3%A3o', 1),
-  ('c0000000-0000-4000-8000-000000000008', 'b0000000-0000-4000-8000-000000000003', 'Flexão de braço', 3, '15', null, 'https://www.youtube.com/results?search_query=flex%C3%A3o+de+bra%C3%A7o+execu%C3%A7%C3%A3o', 2),
-  ('c0000000-0000-4000-8000-000000000009', 'b0000000-0000-4000-8000-000000000003', 'Bike ergométrica', 1, '15 min', null, 'https://www.youtube.com/results?search_query=bike+ergom%C3%A9trica+como+usar', 3)
+  -- Treino A - Força
+  ('c0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'Supino reto', 4, '8-10', '40 kg', 'https://www.youtube.com/results?search_query=supino+reto+execu%C3%A7%C3%A3o+correta', 1),
+  ('c0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'Agachamento livre', 4, '10-12', '60 kg', 'https://www.youtube.com/results?search_query=agachamento+livre+execu%C3%A7%C3%A3o+correta', 2),
+  ('c0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000001', 'Remada sentada', 3, '12', '50 kg', 'https://www.youtube.com/results?search_query=remada+sentada+execu%C3%A7%C3%A3o+correta', 3),
+  ('c0000000-0000-4000-8000-000000000016', 'b0000000-0000-4000-8000-000000000001', 'Desenvolvimento com halteres', 3, '10-12', '14 kg', 'https://www.youtube.com/results?search_query=desenvolvimento+com+halteres+ombro+execu%C3%A7%C3%A3o', 4),
+  ('c0000000-0000-4000-8000-000000000017', 'b0000000-0000-4000-8000-000000000001', 'Leg press 45°', 4, '10-12', '120 kg', 'https://www.youtube.com/results?search_query=leg+press+45+graus+execu%C3%A7%C3%A3o', 5),
+  ('c0000000-0000-4000-8000-000000000018', 'b0000000-0000-4000-8000-000000000001', 'Puxada na frente', 3, '10-12', '45 kg', 'https://www.youtube.com/results?search_query=puxada+na+frente+pulley+execu%C3%A7%C3%A3o', 6),
+  ('c0000000-0000-4000-8000-000000000019', 'b0000000-0000-4000-8000-000000000001', 'Rosca direta com barra', 3, '10-12', '20 kg', 'https://www.youtube.com/results?search_query=rosca+direta+com+barra+execu%C3%A7%C3%A3o', 7),
+  -- Treino B - Cardio e Core
+  ('c0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000002', 'Esteira ergométrica', 1, '20 min', null, 'https://www.youtube.com/results?search_query=esteira+ergom%C3%A9trica+treino+cardio', 1),
+  ('c0000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000002', 'Prancha isométrica', 3, '45 seg', null, 'https://www.youtube.com/results?search_query=prancha+isom%C3%A9trica+abdominal+execu%C3%A7%C3%A3o', 2),
+  ('c0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000002', 'Abdominal crunch', 3, '20', null, 'https://www.youtube.com/results?search_query=abdominal+crunch+execu%C3%A7%C3%A3o+correta', 3),
+  ('c0000000-0000-4000-8000-000000000020', 'b0000000-0000-4000-8000-000000000002', 'Polichinelos', 3, '30 seg', null, 'https://www.youtube.com/results?search_query=polichinelos+exerc%C3%ADcio+cardio+execu%C3%A7%C3%A3o', 4),
+  ('c0000000-0000-4000-8000-000000000021', 'b0000000-0000-4000-8000-000000000002', 'Mountain climber', 3, '30 seg', null, 'https://www.youtube.com/results?search_query=mountain+climber+exerc%C3%ADcio+execu%C3%A7%C3%A3o', 5),
+  ('c0000000-0000-4000-8000-000000000022', 'b0000000-0000-4000-8000-000000000002', 'Abdominal bicicleta', 3, '20 cada lado', null, 'https://www.youtube.com/results?search_query=abdominal+bicicleta+execu%C3%A7%C3%A3o+correta', 6),
+  ('c0000000-0000-4000-8000-000000000023', 'b0000000-0000-4000-8000-000000000002', 'Elevação de pernas', 3, '12-15', null, 'https://www.youtube.com/results?search_query=eleva%C3%A7%C3%A3o+de+pernas+abdominal+execu%C3%A7%C3%A3o', 7),
+  -- Treino C - Full Body
+  ('c0000000-0000-4000-8000-000000000007', 'b0000000-0000-4000-8000-000000000003', 'Levantamento terra', 3, '6-8', '80 kg', 'https://www.youtube.com/results?search_query=levantamento+terra+execu%C3%A7%C3%A3o+correta', 1),
+  ('c0000000-0000-4000-8000-000000000008', 'b0000000-0000-4000-8000-000000000003', 'Flexão de braço', 3, '15', null, 'https://www.youtube.com/results?search_query=flex%C3%A3o+de+bra%C3%A7o+execu%C3%A7%C3%A3o+correta', 2),
+  ('c0000000-0000-4000-8000-000000000009', 'b0000000-0000-4000-8000-000000000003', 'Bike ergométrica', 1, '15 min', null, 'https://www.youtube.com/results?search_query=bike+ergom%C3%A9trica+treino+cardio', 3),
+  ('c0000000-0000-4000-8000-000000000024', 'b0000000-0000-4000-8000-000000000003', 'Afundo com halteres', 3, '10 cada perna', '10 kg', 'https://www.youtube.com/results?search_query=afundo+com+halteres+execu%C3%A7%C3%A3o', 4),
+  ('c0000000-0000-4000-8000-000000000025', 'b0000000-0000-4000-8000-000000000003', 'Remada curvada', 3, '10-12', '30 kg', 'https://www.youtube.com/results?search_query=remada+curvada+com+barra+execu%C3%A7%C3%A3o', 5),
+  ('c0000000-0000-4000-8000-000000000026', 'b0000000-0000-4000-8000-000000000003', 'Desenvolvimento militar', 3, '10-12', '20 kg', 'https://www.youtube.com/results?search_query=desenvolvimento+militar+barra+execu%C3%A7%C3%A3o', 6),
+  ('c0000000-0000-4000-8000-000000000027', 'b0000000-0000-4000-8000-000000000003', 'Prancha abdominal', 3, '40 seg', null, 'https://www.youtube.com/results?search_query=prancha+abdominal+execu%C3%A7%C3%A3o+correta', 7)
 on conflict (id) do nothing;
 
 -- ---------------------------------------------------------------------------
@@ -254,9 +269,17 @@ insert into public.treino_exercicios (id, treino_id, nome, series, repeticoes, c
   ('c0000000-0000-4000-8000-000000000010', 'b0000000-0000-4000-8000-000000000004', 'Supino inclinado halteres', 5, '8-10', '28 kg', 'https://www.youtube.com/results?search_query=supino+inclinado+com+halteres+execu%C3%A7%C3%A3o', 1),
   ('c0000000-0000-4000-8000-000000000011', 'b0000000-0000-4000-8000-000000000004', 'Agachamento hack', 4, '10-12', '120 kg', 'https://www.youtube.com/results?search_query=agachamento+hack+execu%C3%A7%C3%A3o', 2),
   ('c0000000-0000-4000-8000-000000000012', 'b0000000-0000-4000-8000-000000000004', 'Barra fixa pegada neutra', 4, '8-10', null, 'https://www.youtube.com/results?search_query=barra+fixa+pegada+neutra+execu%C3%A7%C3%A3o', 3),
+  ('c0000000-0000-4000-8000-000000000028', 'b0000000-0000-4000-8000-000000000004', 'Rosca alternada com halteres', 4, '10-12', '14 kg', 'https://www.youtube.com/results?search_query=rosca+alternada+com+halteres+execu%C3%A7%C3%A3o', 4),
+  ('c0000000-0000-4000-8000-000000000029', 'b0000000-0000-4000-8000-000000000004', 'Tríceps testa com barra', 4, '10-12', '20 kg', 'https://www.youtube.com/results?search_query=tr%C3%ADceps+testa+com+barra+execu%C3%A7%C3%A3o', 5),
+  ('c0000000-0000-4000-8000-000000000030', 'b0000000-0000-4000-8000-000000000004', 'Elevação lateral', 4, '12-15', '10 kg', 'https://www.youtube.com/results?search_query=eleva%C3%A7%C3%A3o+lateral+ombro+execu%C3%A7%C3%A3o', 6),
+  ('c0000000-0000-4000-8000-000000000031', 'b0000000-0000-4000-8000-000000000004', 'Cadeira extensora', 4, '12-15', '50 kg', 'https://www.youtube.com/results?search_query=cadeira+extensora+execu%C3%A7%C3%A3o', 7),
   ('c0000000-0000-4000-8000-000000000013', 'b0000000-0000-4000-8000-000000000005', 'Cat-cow', 2, '12', null, 'https://www.youtube.com/results?search_query=cat+cow+exerc%C3%ADcio+execu%C3%A7%C3%A3o', 1),
   ('c0000000-0000-4000-8000-000000000014', 'b0000000-0000-4000-8000-000000000005', 'Dead bug', 3, '10 cada lado', null, 'https://www.youtube.com/results?search_query=dead+bug+exerc%C3%ADcio+execu%C3%A7%C3%A3o', 2),
-  ('c0000000-0000-4000-8000-000000000015', 'b0000000-0000-4000-8000-000000000005', 'Prancha lateral', 3, '30 seg', null, 'https://www.youtube.com/results?search_query=prancha+lateral+execu%C3%A7%C3%A3o', 3)
+  ('c0000000-0000-4000-8000-000000000015', 'b0000000-0000-4000-8000-000000000005', 'Prancha lateral', 3, '30 seg', null, 'https://www.youtube.com/results?search_query=prancha+lateral+execu%C3%A7%C3%A3o', 3),
+  ('c0000000-0000-4000-8000-000000000032', 'b0000000-0000-4000-8000-000000000005', 'Mobilidade de quadril 90/90', 2, '10 cada lado', null, 'https://www.youtube.com/results?search_query=mobilidade+de+quadril+90+90+execu%C3%A7%C3%A3o', 4),
+  ('c0000000-0000-4000-8000-000000000033', 'b0000000-0000-4000-8000-000000000005', 'Alongamento de isquiotibiais', 2, '30 seg', null, 'https://www.youtube.com/results?search_query=alongamento+de+isquiotibiais+execu%C3%A7%C3%A3o', 5),
+  ('c0000000-0000-4000-8000-000000000034', 'b0000000-0000-4000-8000-000000000005', 'Bird dog', 3, '10 cada lado', null, 'https://www.youtube.com/results?search_query=bird+dog+exerc%C3%ADcio+execu%C3%A7%C3%A3o', 6),
+  ('c0000000-0000-4000-8000-000000000035', 'b0000000-0000-4000-8000-000000000005', 'Ponte de glúteo', 3, '15', null, 'https://www.youtube.com/results?search_query=ponte+de+gl%C3%BAteo+execu%C3%A7%C3%A3o', 7)
 on conflict (id) do nothing;
 
 -- Garante vídeo de demonstração em todos os exercícios já cadastrados. Os inserts
@@ -264,21 +287,41 @@ on conflict (id) do nothing;
 update public.treino_exercicios as e
 set video_url = v.video_url
 from (values
-  ('c0000000-0000-4000-8000-000000000001'::uuid, 'https://www.youtube.com/results?search_query=supino+reto+execu%C3%A7%C3%A3o'),
-  ('c0000000-0000-4000-8000-000000000002'::uuid, 'https://www.youtube.com/results?search_query=agachamento+livre+execu%C3%A7%C3%A3o'),
-  ('c0000000-0000-4000-8000-000000000003'::uuid, 'https://www.youtube.com/results?search_query=remada+sentada+execu%C3%A7%C3%A3o'),
-  ('c0000000-0000-4000-8000-000000000004'::uuid, 'https://www.youtube.com/results?search_query=esteira+ergom%C3%A9trica+como+usar'),
-  ('c0000000-0000-4000-8000-000000000005'::uuid, 'https://www.youtube.com/results?search_query=prancha+isom%C3%A9trica+execu%C3%A7%C3%A3o'),
-  ('c0000000-0000-4000-8000-000000000006'::uuid, 'https://www.youtube.com/results?search_query=abdominal+crunch+execu%C3%A7%C3%A3o'),
-  ('c0000000-0000-4000-8000-000000000007'::uuid, 'https://www.youtube.com/results?search_query=levantamento+terra+execu%C3%A7%C3%A3o'),
-  ('c0000000-0000-4000-8000-000000000008'::uuid, 'https://www.youtube.com/results?search_query=flex%C3%A3o+de+bra%C3%A7o+execu%C3%A7%C3%A3o'),
-  ('c0000000-0000-4000-8000-000000000009'::uuid, 'https://www.youtube.com/results?search_query=bike+ergom%C3%A9trica+como+usar'),
+  ('c0000000-0000-4000-8000-000000000001'::uuid, 'https://www.youtube.com/results?search_query=supino+reto+execu%C3%A7%C3%A3o+correta'),
+  ('c0000000-0000-4000-8000-000000000002'::uuid, 'https://www.youtube.com/results?search_query=agachamento+livre+execu%C3%A7%C3%A3o+correta'),
+  ('c0000000-0000-4000-8000-000000000003'::uuid, 'https://www.youtube.com/results?search_query=remada+sentada+execu%C3%A7%C3%A3o+correta'),
+  ('c0000000-0000-4000-8000-000000000004'::uuid, 'https://www.youtube.com/results?search_query=esteira+ergom%C3%A9trica+treino+cardio'),
+  ('c0000000-0000-4000-8000-000000000005'::uuid, 'https://www.youtube.com/results?search_query=prancha+isom%C3%A9trica+abdominal+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000006'::uuid, 'https://www.youtube.com/results?search_query=abdominal+crunch+execu%C3%A7%C3%A3o+correta'),
+  ('c0000000-0000-4000-8000-000000000007'::uuid, 'https://www.youtube.com/results?search_query=levantamento+terra+execu%C3%A7%C3%A3o+correta'),
+  ('c0000000-0000-4000-8000-000000000008'::uuid, 'https://www.youtube.com/results?search_query=flex%C3%A3o+de+bra%C3%A7o+execu%C3%A7%C3%A3o+correta'),
+  ('c0000000-0000-4000-8000-000000000009'::uuid, 'https://www.youtube.com/results?search_query=bike+ergom%C3%A9trica+treino+cardio'),
   ('c0000000-0000-4000-8000-000000000010'::uuid, 'https://www.youtube.com/results?search_query=supino+inclinado+com+halteres+execu%C3%A7%C3%A3o'),
   ('c0000000-0000-4000-8000-000000000011'::uuid, 'https://www.youtube.com/results?search_query=agachamento+hack+execu%C3%A7%C3%A3o'),
   ('c0000000-0000-4000-8000-000000000012'::uuid, 'https://www.youtube.com/results?search_query=barra+fixa+pegada+neutra+execu%C3%A7%C3%A3o'),
   ('c0000000-0000-4000-8000-000000000013'::uuid, 'https://www.youtube.com/results?search_query=cat+cow+exerc%C3%ADcio+execu%C3%A7%C3%A3o'),
   ('c0000000-0000-4000-8000-000000000014'::uuid, 'https://www.youtube.com/results?search_query=dead+bug+exerc%C3%ADcio+execu%C3%A7%C3%A3o'),
-  ('c0000000-0000-4000-8000-000000000015'::uuid, 'https://www.youtube.com/results?search_query=prancha+lateral+execu%C3%A7%C3%A3o')
+  ('c0000000-0000-4000-8000-000000000015'::uuid, 'https://www.youtube.com/results?search_query=prancha+lateral+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000016'::uuid, 'https://www.youtube.com/results?search_query=desenvolvimento+com+halteres+ombro+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000017'::uuid, 'https://www.youtube.com/results?search_query=leg+press+45+graus+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000018'::uuid, 'https://www.youtube.com/results?search_query=puxada+na+frente+pulley+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000019'::uuid, 'https://www.youtube.com/results?search_query=rosca+direta+com+barra+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000020'::uuid, 'https://www.youtube.com/results?search_query=polichinelos+exerc%C3%ADcio+cardio+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000021'::uuid, 'https://www.youtube.com/results?search_query=mountain+climber+exerc%C3%ADcio+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000022'::uuid, 'https://www.youtube.com/results?search_query=abdominal+bicicleta+execu%C3%A7%C3%A3o+correta'),
+  ('c0000000-0000-4000-8000-000000000023'::uuid, 'https://www.youtube.com/results?search_query=eleva%C3%A7%C3%A3o+de+pernas+abdominal+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000024'::uuid, 'https://www.youtube.com/results?search_query=afundo+com+halteres+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000025'::uuid, 'https://www.youtube.com/results?search_query=remada+curvada+com+barra+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000026'::uuid, 'https://www.youtube.com/results?search_query=desenvolvimento+militar+barra+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000027'::uuid, 'https://www.youtube.com/results?search_query=prancha+abdominal+execu%C3%A7%C3%A3o+correta'),
+  ('c0000000-0000-4000-8000-000000000028'::uuid, 'https://www.youtube.com/results?search_query=rosca+alternada+com+halteres+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000029'::uuid, 'https://www.youtube.com/results?search_query=tr%C3%ADceps+testa+com+barra+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000030'::uuid, 'https://www.youtube.com/results?search_query=eleva%C3%A7%C3%A3o+lateral+ombro+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000031'::uuid, 'https://www.youtube.com/results?search_query=cadeira+extensora+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000032'::uuid, 'https://www.youtube.com/results?search_query=mobilidade+de+quadril+90+90+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000033'::uuid, 'https://www.youtube.com/results?search_query=alongamento+de+isquiotibiais+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000034'::uuid, 'https://www.youtube.com/results?search_query=bird+dog+exerc%C3%ADcio+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000035'::uuid, 'https://www.youtube.com/results?search_query=ponte+de+gl%C3%BAteo+execu%C3%A7%C3%A3o')
 ) as v(id, video_url)
 where e.id = v.id
   and e.video_url is distinct from v.video_url;
