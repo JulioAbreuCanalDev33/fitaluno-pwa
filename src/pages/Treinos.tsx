@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { videoExercicio } from "../format";
 import type { AppData } from "../types";
 
 export default function Treinos({
@@ -55,11 +56,14 @@ export default function Treinos({
                     </span>
                     {ex.carga_sugerida && <span className="chip">Carga: {ex.carga_sugerida}</span>}
                   </div>
-                  {ex.video_url && (
-                    <a className="video-link" href={ex.video_url} target="_blank" rel="noopener noreferrer">
-                      ▶ Ver vídeo de execução
-                    </a>
-                  )}
+                  <a
+                    className="video-link"
+                    href={videoExercicio(ex.nome, ex.video_url)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    ▶ Ver vídeo de execução
+                  </a>
                 </article>
               ))}
             </div>

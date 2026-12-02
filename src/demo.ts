@@ -25,8 +25,8 @@ export const demoData: AppData = {
       duracao_min: 50,
       exercicios: [
         { id: "e1", treino_id: "demo-t1", nome: "Supino reto", series: 4, repeticoes: "8-10", carga_sugerida: "40 kg", video_url: "https://www.youtube.com/results?search_query=supino+reto+execu%C3%A7%C3%A3o", ordem: 1 },
-        { id: "e2", treino_id: "demo-t1", nome: "Agachamento livre", series: 4, repeticoes: "10-12", carga_sugerida: "60 kg", video_url: null, ordem: 2 },
-        { id: "e3", treino_id: "demo-t1", nome: "Remada sentada", series: 3, repeticoes: "12", carga_sugerida: "50 kg", video_url: null, ordem: 3 },
+        { id: "e2", treino_id: "demo-t1", nome: "Agachamento livre", series: 4, repeticoes: "10-12", carga_sugerida: "60 kg", video_url: "https://www.youtube.com/results?search_query=agachamento+livre+execu%C3%A7%C3%A3o", ordem: 2 },
+        { id: "e3", treino_id: "demo-t1", nome: "Remada sentada", series: 3, repeticoes: "12", carga_sugerida: "50 kg", video_url: "https://www.youtube.com/results?search_query=remada+sentada+execu%C3%A7%C3%A3o", ordem: 3 },
       ],
     },
     {
@@ -36,9 +36,9 @@ export const demoData: AppData = {
       nivel: "intermediário",
       duracao_min: 35,
       exercicios: [
-        { id: "e4", treino_id: "demo-t2", nome: "Esteira ergométrica", series: 1, repeticoes: "20 min", carga_sugerida: null, video_url: null, ordem: 1 },
-        { id: "e5", treino_id: "demo-t2", nome: "Prancha isométrica", series: 3, repeticoes: "45 seg", carga_sugerida: null, video_url: null, ordem: 2 },
-        { id: "e6", treino_id: "demo-t2", nome: "Abdominal crunch", series: 3, repeticoes: "20", carga_sugerida: null, video_url: null, ordem: 3 },
+        { id: "e4", treino_id: "demo-t2", nome: "Esteira ergométrica", series: 1, repeticoes: "20 min", carga_sugerida: null, video_url: "https://www.youtube.com/results?search_query=esteira+ergom%C3%A9trica+como+usar", ordem: 1 },
+        { id: "e5", treino_id: "demo-t2", nome: "Prancha isométrica", series: 3, repeticoes: "45 seg", carga_sugerida: null, video_url: "https://www.youtube.com/results?search_query=prancha+isom%C3%A9trica+execu%C3%A7%C3%A3o", ordem: 2 },
+        { id: "e6", treino_id: "demo-t2", nome: "Abdominal crunch", series: 3, repeticoes: "20", carga_sugerida: null, video_url: "https://www.youtube.com/results?search_query=abdominal+crunch+execu%C3%A7%C3%A3o", ordem: 3 },
       ],
     },
     {
@@ -48,9 +48,9 @@ export const demoData: AppData = {
       nivel: "intermediário",
       duracao_min: 45,
       exercicios: [
-        { id: "e7", treino_id: "demo-t3", nome: "Levantamento terra", series: 3, repeticoes: "6-8", carga_sugerida: "80 kg", video_url: null, ordem: 1 },
-        { id: "e8", treino_id: "demo-t3", nome: "Flexão de braço", series: 3, repeticoes: "15", carga_sugerida: null, video_url: null, ordem: 2 },
-        { id: "e9", treino_id: "demo-t3", nome: "Bike ergométrica", series: 1, repeticoes: "15 min", carga_sugerida: null, video_url: null, ordem: 3 },
+        { id: "e7", treino_id: "demo-t3", nome: "Levantamento terra", series: 3, repeticoes: "6-8", carga_sugerida: "80 kg", video_url: "https://www.youtube.com/results?search_query=levantamento+terra+execu%C3%A7%C3%A3o", ordem: 1 },
+        { id: "e8", treino_id: "demo-t3", nome: "Flexão de braço", series: 3, repeticoes: "15", carga_sugerida: null, video_url: "https://www.youtube.com/results?search_query=flex%C3%A3o+de+bra%C3%A7o+execu%C3%A7%C3%A3o", ordem: 2 },
+        { id: "e9", treino_id: "demo-t3", nome: "Bike ergométrica", series: 1, repeticoes: "15 min", carga_sugerida: null, video_url: "https://www.youtube.com/results?search_query=bike+ergom%C3%A9trica+como+usar", ordem: 3 },
       ],
     },
   ],

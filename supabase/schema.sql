@@ -176,13 +176,13 @@ on conflict (id) do nothing;
 insert into public.treino_exercicios (id, treino_id, nome, series, repeticoes, carga_sugerida, video_url, ordem) values
   ('c0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'Supino reto', 4, '8-10', '40 kg', 'https://www.youtube.com/results?search_query=supino+reto+execu%C3%A7%C3%A3o', 1),
   ('c0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'Agachamento livre', 4, '10-12', '60 kg', 'https://www.youtube.com/results?search_query=agachamento+livre+execu%C3%A7%C3%A3o', 2),
-  ('c0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000001', 'Remada sentada', 3, '12', '50 kg', null, 3),
-  ('c0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000002', 'Esteira ergométrica', 1, '20 min', null, null, 1),
-  ('c0000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000002', 'Prancha isométrica', 3, '45 seg', null, null, 2),
-  ('c0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000002', 'Abdominal crunch', 3, '20', null, null, 3),
-  ('c0000000-0000-4000-8000-000000000007', 'b0000000-0000-4000-8000-000000000003', 'Levantamento terra', 3, '6-8', '80 kg', null, 1),
-  ('c0000000-0000-4000-8000-000000000008', 'b0000000-0000-4000-8000-000000000003', 'Flexão de braço', 3, '15', null, null, 2),
-  ('c0000000-0000-4000-8000-000000000009', 'b0000000-0000-4000-8000-000000000003', 'Bike ergométrica', 1, '15 min', null, null, 3)
+  ('c0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000001', 'Remada sentada', 3, '12', '50 kg', 'https://www.youtube.com/results?search_query=remada+sentada+execu%C3%A7%C3%A3o', 3),
+  ('c0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000002', 'Esteira ergométrica', 1, '20 min', null, 'https://www.youtube.com/results?search_query=esteira+ergom%C3%A9trica+como+usar', 1),
+  ('c0000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000002', 'Prancha isométrica', 3, '45 seg', null, 'https://www.youtube.com/results?search_query=prancha+isom%C3%A9trica+execu%C3%A7%C3%A3o', 2),
+  ('c0000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000002', 'Abdominal crunch', 3, '20', null, 'https://www.youtube.com/results?search_query=abdominal+crunch+execu%C3%A7%C3%A3o', 3),
+  ('c0000000-0000-4000-8000-000000000007', 'b0000000-0000-4000-8000-000000000003', 'Levantamento terra', 3, '6-8', '80 kg', 'https://www.youtube.com/results?search_query=levantamento+terra+execu%C3%A7%C3%A3o', 1),
+  ('c0000000-0000-4000-8000-000000000008', 'b0000000-0000-4000-8000-000000000003', 'Flexão de braço', 3, '15', null, 'https://www.youtube.com/results?search_query=flex%C3%A3o+de+bra%C3%A7o+execu%C3%A7%C3%A3o', 2),
+  ('c0000000-0000-4000-8000-000000000009', 'b0000000-0000-4000-8000-000000000003', 'Bike ergométrica', 1, '15 min', null, 'https://www.youtube.com/results?search_query=bike+ergom%C3%A9trica+como+usar', 3)
 on conflict (id) do nothing;
 
 -- ---------------------------------------------------------------------------
@@ -251,13 +251,43 @@ insert into public.treinos (id, titulo, descricao, nivel, duracao_min) values
 on conflict (id) do nothing;
 
 insert into public.treino_exercicios (id, treino_id, nome, series, repeticoes, carga_sugerida, video_url, ordem) values
-  ('c0000000-0000-4000-8000-000000000010', 'b0000000-0000-4000-8000-000000000004', 'Supino inclinado halteres', 5, '8-10', '28 kg', null, 1),
-  ('c0000000-0000-4000-8000-000000000011', 'b0000000-0000-4000-8000-000000000004', 'Agachamento hack', 4, '10-12', '120 kg', null, 2),
-  ('c0000000-0000-4000-8000-000000000012', 'b0000000-0000-4000-8000-000000000004', 'Barra fixa pegada neutra', 4, '8-10', null, null, 3),
-  ('c0000000-0000-4000-8000-000000000013', 'b0000000-0000-4000-8000-000000000005', 'Cat-cow', 2, '12', null, null, 1),
-  ('c0000000-0000-4000-8000-000000000014', 'b0000000-0000-4000-8000-000000000005', 'Dead bug', 3, '10 cada lado', null, null, 2),
-  ('c0000000-0000-4000-8000-000000000015', 'b0000000-0000-4000-8000-000000000005', 'Prancha lateral', 3, '30 seg', null, null, 3)
+  ('c0000000-0000-4000-8000-000000000010', 'b0000000-0000-4000-8000-000000000004', 'Supino inclinado halteres', 5, '8-10', '28 kg', 'https://www.youtube.com/results?search_query=supino+inclinado+com+halteres+execu%C3%A7%C3%A3o', 1),
+  ('c0000000-0000-4000-8000-000000000011', 'b0000000-0000-4000-8000-000000000004', 'Agachamento hack', 4, '10-12', '120 kg', 'https://www.youtube.com/results?search_query=agachamento+hack+execu%C3%A7%C3%A3o', 2),
+  ('c0000000-0000-4000-8000-000000000012', 'b0000000-0000-4000-8000-000000000004', 'Barra fixa pegada neutra', 4, '8-10', null, 'https://www.youtube.com/results?search_query=barra+fixa+pegada+neutra+execu%C3%A7%C3%A3o', 3),
+  ('c0000000-0000-4000-8000-000000000013', 'b0000000-0000-4000-8000-000000000005', 'Cat-cow', 2, '12', null, 'https://www.youtube.com/results?search_query=cat+cow+exerc%C3%ADcio+execu%C3%A7%C3%A3o', 1),
+  ('c0000000-0000-4000-8000-000000000014', 'b0000000-0000-4000-8000-000000000005', 'Dead bug', 3, '10 cada lado', null, 'https://www.youtube.com/results?search_query=dead+bug+exerc%C3%ADcio+execu%C3%A7%C3%A3o', 2),
+  ('c0000000-0000-4000-8000-000000000015', 'b0000000-0000-4000-8000-000000000005', 'Prancha lateral', 3, '30 seg', null, 'https://www.youtube.com/results?search_query=prancha+lateral+execu%C3%A7%C3%A3o', 3)
 on conflict (id) do nothing;
+
+-- Garante vídeo de demonstração em todos os exercícios já cadastrados. Os inserts
+-- acima usam "on conflict do nothing", então este update cobre bancos existentes.
+update public.treino_exercicios as e
+set video_url = v.video_url
+from (values
+  ('c0000000-0000-4000-8000-000000000001'::uuid, 'https://www.youtube.com/results?search_query=supino+reto+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000002'::uuid, 'https://www.youtube.com/results?search_query=agachamento+livre+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000003'::uuid, 'https://www.youtube.com/results?search_query=remada+sentada+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000004'::uuid, 'https://www.youtube.com/results?search_query=esteira+ergom%C3%A9trica+como+usar'),
+  ('c0000000-0000-4000-8000-000000000005'::uuid, 'https://www.youtube.com/results?search_query=prancha+isom%C3%A9trica+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000006'::uuid, 'https://www.youtube.com/results?search_query=abdominal+crunch+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000007'::uuid, 'https://www.youtube.com/results?search_query=levantamento+terra+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000008'::uuid, 'https://www.youtube.com/results?search_query=flex%C3%A3o+de+bra%C3%A7o+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000009'::uuid, 'https://www.youtube.com/results?search_query=bike+ergom%C3%A9trica+como+usar'),
+  ('c0000000-0000-4000-8000-000000000010'::uuid, 'https://www.youtube.com/results?search_query=supino+inclinado+com+halteres+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000011'::uuid, 'https://www.youtube.com/results?search_query=agachamento+hack+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000012'::uuid, 'https://www.youtube.com/results?search_query=barra+fixa+pegada+neutra+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000013'::uuid, 'https://www.youtube.com/results?search_query=cat+cow+exerc%C3%ADcio+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000014'::uuid, 'https://www.youtube.com/results?search_query=dead+bug+exerc%C3%ADcio+execu%C3%A7%C3%A3o'),
+  ('c0000000-0000-4000-8000-000000000015'::uuid, 'https://www.youtube.com/results?search_query=prancha+lateral+execu%C3%A7%C3%A3o')
+) as v(id, video_url)
+where e.id = v.id
+  and e.video_url is distinct from v.video_url;
+
+-- Rede de segurança: qualquer exercício extra cadastrado sem link também ganha
+-- uma busca de demonstração. Assim nenhum treino fica sem vídeo.
+update public.treino_exercicios
+set video_url = 'https://www.youtube.com/results?search_query=' || replace(trim(nome), ' ', '+')
+where video_url is null;
 
 insert into public.treino_conclusoes (aluno_id, treino_id, concluido_em)
 select a.id, t.id, now() - interval '2 days'

@@ -106,6 +106,8 @@ O projeto em produção é https://supabase.com/dashboard/project/idduoilpmwdajh
 
 Não há perfis nem atribuições manuais. Para publicar um treino, insira-o em `public.treinos` e seus exercícios em `public.treino_exercicios` pelo SQL Editor; ele aparecerá para todos os alunos autenticados. O `schema.sql` inclui uma migração que remove o antigo papel de instrutor e a tabela de vínculos em projetos já existentes — pode reexecutá-lo sem duplicar dados.
 
+Todo exercício exibe um vídeo de demonstração. Preencha `video_url` com o link desejado; se ele estiver vazio, o app abre automaticamente uma busca de execução no YouTube pelo nome do exercício. O `schema.sql` também preenche os vídeos do catálogo inicial em bancos já existentes.
+
 ### 2. Instalar e iniciar
 
 ```bash
